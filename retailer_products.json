@@ -1,0 +1,221 @@
+{
+    "retailers": [
+        {
+            "retailer": "singer",
+            "products": [
+                {
+                    "url": "https://www.singersl.com/product/singer-air-conditioner-smart-wifi-inverter-12000-btu-sasi12inpro",
+                    "availability": "in stock",
+                    "title": "Singer Air Conditioner - Smart WIFI Inverter 12000 BTU (SASI12INPRO)",
+                    "product_type": "AC",
+                    "brand": "Singer",
+                    "capacity": "12,000 BTU",
+                    "inverter_type": "Inverter",
+                    "price": [
+                        214999.0,
+                        269999.0
+                    ],
+                    "warranty": [
+                        "1 Years(s) Manufacturer Warranty",
+                        "Include Extended Warranty (Normal + 2 Year) for Rs.16,650",
+                        "Include Extended Warranty Plus (2 Years Extended Warranty + Fire, Lightning, Electrical Inclusion, Explosion, Flood, Cyclone, Storm, Tempest & Natural Disasters Cover) for Rs.18,270"
+                    ],
+                    "current_price": 214999.0,
+                    "original_price": 269999.0,
+                    "success": true,
+                    "searched_product": "Singer Air Conditioner - Smart WIFI Inverter 12000 BTU (SASI12INPRO)"
+                },
+                {
+                    "url": "https://www.singersl.com/product/samsung-air-conditioner-12000-btu-inverter-ac-non-wifi-smgar50f12d0j",
+                    "availability": "in stock",
+                    "title": "Samsung Air Conditioner - 12000 BTU Inverter AC - (Non-Wifi) (SMGAR50F12D0J)",
+                    "product_type": "AC",
+                    "brand": "Samsung",
+                    "capacity": "12,000 BTU",
+                    "inverter_type": "Inverter",
+                    "price": [
+                        209999.0,
+                        229999.0
+                    ],
+                    "warranty": [
+                        "1 Years(s) Manufacturer Warranty",
+                        "Include Extended Warranty (Normal + 2 Year) for Rs.14,150",
+                        "Include Extended Warranty Plus (2 Years Extended Warranty + Fire, Lightning, Electrical Inclusion, Explosion, Flood, Cyclone, Storm, Tempest & Natural Disasters Cover) for Rs.15,530"
+                    ],
+                    "current_price": 209999.0,
+                    "original_price": 229999.0,
+                    "success": true,
+                    "searched_product": "Samsung Air Conditioner - 12000 BTU Inverter AC - (Non-Wifi) (SMGAR50F12D0J)"
+                },
+                {
+                    "url": "https://www.singersl.com/product/samsung-air-conditioner-18000-btu-inverter-ac-wi-fi-smgar50f19d1j",
+                    "availability": "in stock",
+                    "title": "Samsung Air Conditioner - 18000 BTU Inverter AC - (Wi-Fi) (SMGAR50F19D1J)",
+                    "product_type": "AC",
+                    "brand": "Samsung",
+                    "capacity": "18,000 BTU",
+                    "inverter_type": "Inverter",
+                    "price": [
+                        249999.0,
+                        275999.0
+                    ],
+                    "warranty": [
+                        "1 Years(s) Manufacturer Warranty",
+                        "Include Extended Warranty (Normal + 2 Year) for Rs.17,250",
+                        "Include Extended Warranty Plus (2 Years Extended Warranty + Fire, Lightning, Electrical Inclusion, Explosion, Flood, Cyclone, Storm, Tempest & Natural Disasters Cover) for Rs.18,930"
+                    ],
+                    "current_price": 249999.0,
+                    "original_price": 275999.0,
+                    "success": true,
+                    "searched_product": "Samsung Air Conditioner - 18000 BTU Inverter AC - (Wi-Fi) (SMGAR50F19D1J)"
+                },
+                {
+                    "url": "https://www.singersl.com/product/singer-air-conditioner-non-inverter-9000-btu-sas09tcnr",
+                    "availability": "in stock",
+                    "title": "Singer Air Conditioner - Non-Inverter 9000 BTU (SAS09TCNR)",
+                    "product_type": "AC",
+                    "brand": "Singer",
+                    "capacity": "9,000 BTU",
+                    "inverter_type": "Non-Inverter",
+                    "price": [
+                        169999.0,
+                        209999.0
+                    ],
+                    "warranty": [
+                        "1 Years(s) Manufacturer Warranty",
+                        "Include Extended Warranty (Normal + 2 Year) for Rs.12,950",
+                        "Include Extended Warranty Plus (2 Years Extended Warranty + Fire, Lightning, Electrical Inclusion, Explosion, Flood, Cyclone, Storm, Tempest & Natural Disasters Cover) for Rs.14,210"
+                    ],
+                    "current_price": 169999.0,
+                    "original_price": 209999.0,
+                    "success": true,
+                    "searched_product": "Singer Air Conditioner - Non-Inverter 9000 BTU (SAS09TCNR)"
+                }
+            ]
+        },
+        {
+            "retailer": "abans",
+            "products": [
+                {
+                    "url": "https://buyabans.com/abans-9000btu-air-conditioner-r32-inverter-anti-corrosion",
+                    "availability": "in stock",
+                    "title": "Abans 9000BTU Air Conditioner R32 Inverter Anti-Corrosion",
+                    "product_type": "AC",
+                    "brand": "Abans",
+                    "capacity": "9,000 BTU",
+                    "inverter_type": "Inverter",
+                    "warranty": [
+                        "Free installation (Up to 5-meter piping from Indoor unit to Outdoor unit)",
+                        "Additional meter will be charged",
+                        "1 Year Comprehensive Warranty & 10 Year Warranty on Compressor (Applicable only with the service agreement signed from the 2nd year of purchase) click for Service Agreement",
+                        "Free installation is provided only within one year from the date of purchase. After this period, installation charges will apply and must be paid by the customer",
+                        "If existing piping is used for installation, Abans will not be held responsible for any issues that may arise. Such issues will not be covered under the warranty"
+                    ],
+                    "success": true,
+                    "price": [
+                        184990.0,
+                        224990.0
+                    ],
+                    "selling_price": 184990.0,
+                    "market_price": 224990.0,
+                    "searched_product": "Abans 9000BTU Air Conditioner R32 Inverter Anti-Corrosion"
+                },
+                {
+                    "url": "https://buyabans.com/abans-air-conditioner-r32-fixed-speed-12000btu-anti-corrosion-com",
+                    "availability": "in stock",
+                    "title": "Abans 12000BTU Air Conditioner R32 Fixed Speed Anti-Corrosion",
+                    "product_type": "AC",
+                    "brand": "Abans",
+                    "capacity": "12,000 BTU",
+                    "inverter_type": "Non-Inverter",
+                    "warranty": [
+                        "Free installation (Up to 5-meter piping from Indoor unit to Outdoor unit)",
+                        "Additional meter will be charged",
+                        "1 Year Comprehensive Warranty & 5 Year Warranty on Compressor (Applicable only with the service agreement signed from the 2nd year of purchase) click for Service Agreement",
+                        "Free installation is provided only within one year from the date of purchase. After this period, installation charges will apply and must be paid by the customer",
+                        "If existing piping is used for installation, Abans will not be held responsible for any issues that may arise. Such issues will not be covered under the warranty"
+                    ],
+                    "success": true,
+                    "price": [
+                        181990.0,
+                        221990.0
+                    ],
+                    "selling_price": 181990.0,
+                    "market_price": 221990.0,
+                    "searched_product": "Abans 12000BTU Air Conditioner R32 Fixed Speed Anti-Corrosion"
+                },
+                {
+                    "url": "https://buyabans.com/abans-air-conditioner-r32-inverter-18000btu-anti-corrosion",
+                    "availability": "in stock",
+                    "title": "Abans 18000BTU Air Conditioner R32 Inverter Anti-Corrosion",
+                    "product_type": "AC",
+                    "brand": "Abans",
+                    "capacity": "18,000 BTU",
+                    "inverter_type": "Inverter",
+                    "warranty": [
+                        "Free installation (Up to 5-meter piping from Indoor unit to Outdoor unit)",
+                        "Additional meter will be charged",
+                        "1 Year Comprehensive Warranty & 10 Year Warranty on Compressor (Applicable only with the service agreement signed from the 2nd year of purchase) click for Service Agreement",
+                        "Free installation is provided only within one year from the date of purchase. After this period, installation charges will apply and must be paid by the customer",
+                        "If existing piping is used for installation, Abans will not be held responsible for any issues that may arise. Such issues will not be covered under the warranty"
+                    ],
+                    "success": true,
+                    "price": [
+                        229990.0,
+                        269990.0
+                    ],
+                    "selling_price": 229990.0,
+                    "market_price": 269990.0,
+                    "searched_product": "Abans 18000BTU Air Conditioner R32 Inverter Anti-Corrosion"
+                }
+            ]
+        },
+        {
+            "retailer": "browns",
+            "products": [
+                {
+                    "url": "https://brownsdeals.com/products/hyundai-split-type-air-conditioner-on-off-r-410a-9000btu-hr-id?_pos=1&_sid=e6d5e5b1d&_ss=r",
+                    "availability": "in stock",
+                    "title": "Hyundai Non-Inverter 9000BTU Split Air Conditioner",
+                    "product_type": "AC",
+                    "brand": "Hyundai",
+                    "capacity": "9,000 BTU",
+                    "inverter_type": "Non-Inverter",
+                    "regular_price": 0.0,
+                    "warranty": [
+                        "1-year trusted Browns warranty for the unit & 5-year warranty for compressor + 3 free services."
+                    ],
+                    "success": true,
+                    "price": [
+                        103990.0,
+                        134990.0
+                    ],
+                    "without_installation": 103990.0,
+                    "with_installation": 134990.0,
+                    "searched_product": "Hyundai Non-Inverter 9000BTU Split Air Conditioner"
+                },
+                {
+                    "url": "https://brownsdeals.com/products/sharp-ah-a18ztep?_pos=1&_sid=b5da9065e&_ss=r",
+                    "availability": "in stock",
+                    "title": "SHARP 18000 BTU Energy Efficient Air Conditioner - AH-A18ZTEP",
+                    "product_type": "AC",
+                    "brand": "Sharp",
+                    "capacity": "18,000 BTU",
+                    "inverter_type": "Non-Inverter",
+                    "regular_price": 249990.0,
+                    "warranty": [
+                        "1-year trusted Browns warranty for the unit & 5-year warranty for compressor + 3 free services."
+                    ],
+                    "success": true,
+                    "price": [
+                        172990.0,
+                        209990.0
+                    ],
+                    "without_installation": 172990.0,
+                    "with_installation": 209990.0,
+                    "searched_product": "SHARP 18000 BTU Energy Efficient Air Conditioner - AH-A18ZTEP"
+                }
+            ]
+        }
+    ]
+}
