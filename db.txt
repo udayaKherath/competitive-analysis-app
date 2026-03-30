@@ -1,0 +1,22 @@
+frontend
+	streamlit_app.y
+scrapers
+	abans_scraper.py
+	browns_scraper.py
+	singer_scraper.py
+utils
+	common_extractors.py
+	llm_extractor_py
+	playwright_utils.py
+config.py
+main.py
+requirements.txt
+retaier_products.json
+
+
+psql 'postgresql://neondb_owner:npg_Xqe5iPcFv8hY@ep-long-hill-a8k5ztw9-pooler.eastus2.azure.neon.tech/neondb?sslmode=require&channel_binding=require'
+
+ep-long-hill-a8k5ztw9
+
+neondb-owner
+https://console.neon.tech/app/projects/blue-field-03386130?database=neondb

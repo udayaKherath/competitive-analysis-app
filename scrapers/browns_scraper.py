@@ -1,22 +1,19 @@
-"""BrownsDeals retailer scraper"""
+"""BrownsDeals retailer scraper - Playwright version"""
 import requests
 from bs4 import BeautifulSoup
 import pandas as pd
 import re
 from dotenv import load_dotenv
-from langchain_groq import ChatGroq
-from langchain_core.messages import AIMessage
 import json
 import os
-import time 
 from utils.common_extractors import get_product_type, get_brand, get_capacity, get_inverter_type
 
 class BrownsDealsScraper:
-    def __init__(self, driver):
-        self.driver = driver
+    def __init__(self, page):
+        self.page = page
         self.retailer_name = "brownsdeals"
 
-    def extract_warranty_info_brownsdeals(self, headless=True, debug=False):
+    def extract_warranty_info_brownsdeals(self, debug=False):
         """
         Extract warranty information from Browns Deals product page
         Returns warranty details as a list of strings
@@ -25,7 +22,7 @@ class BrownsDealsScraper:
         warranty_info = []
         
         try:
-            page_source = self.driver.page_source
+            page_source = self.page.content()
             soup = BeautifulSoup(page_source, 'html.parser')
             
             # Strategy 1: Look for the Description section with warranty info
@@ -176,8 +173,8 @@ class BrownsDealsScraper:
                 print(f"\nScraping Browns Deals: {url}")
 
             try:
-                self.driver.get(url)
-                time.sleep(3) # Let JS to execute
+                self.page.goto(url, timeout=60000)
+                self.page.wait_for_timeout(3000)  # Let JS execute
             except Exception as e:
                 if debug:
                     print(f"Failed to load URL: {str(e)}")
@@ -295,12 +292,10 @@ class BrownsDealsScraper:
                         product_data['options'].append({
                             'text': clean_text,
                             'price': price,
-                            #'raw_text': option_text
                         })
             
             # Extract warranty (MOVED OUTSIDE THE LOOP)
             try:
-                #product_data['warranty'] = self.extract_warranty_info_brownsdeals(debug=debug)
                 warranty_lines = self.extract_warranty_info_brownsdeals(debug=debug)
                 pattern = re.compile(r"trusted\s+Browns\s+warranty.*?compressor", re.IGNORECASE)
                 main_warranty = next((line for line in warranty_lines if pattern.search(line)), None)
@@ -319,22 +314,23 @@ class BrownsDealsScraper:
                 product_data['warranty'] = []
 
             
-            # Extract regular price if available (using Selenium since prices are JS-loaded)
+            # Extract regular price if available (using Playwright since prices are JS-loaded)
             try:
-                from selenium.webdriver.common.by import By
-                from selenium.webdriver.support.ui import WebDriverWait
-                from selenium.webdriver.support import expected_conditions as EC
-                
                 # Wait for price elements to load and look for the strikethrough regular price
                 try:
-                    regular_price_elem = WebDriverWait(self.driver, 5).until(
-                        EC.presence_of_element_located((By.CSS_SELECTOR, 's.price-item--regular'))
-                    )
-                    price_text = regular_price_elem.text
-                    extracted_price = self.extract_price(price_text)
-                    product_data['regular_price'] = extracted_price if extracted_price else 0.0
-                    if debug:
-                        print(f"Extracted regular price: {product_data['regular_price']}")
+                    regular_price_elem = self.page.locator('s.price-item--regular').first
+                    if regular_price_elem.count() > 0:
+                        # Wait for element to be visible
+                        regular_price_elem.wait_for(state='visible', timeout=5000)
+                        price_text = regular_price_elem.text_content()
+                        extracted_price = self.extract_price(price_text)
+                        product_data['regular_price'] = extracted_price if extracted_price else 0.0
+                        if debug:
+                            print(f"Extracted regular price: {product_data['regular_price']}")
+                    else:
+                        product_data['regular_price'] = 0.0
+                        if debug:
+                            print("No regular price found (product not on sale)")
                 except:
                     product_data['regular_price'] = 0.0
                     if debug:

@@ -1,14 +1,11 @@
-"""Singer retailer scraper"""
-from selenium.webdriver.common.by import By 
-from selenium.common.exceptions import NoSuchElementException
+"""Singer retailer scraper - Playwright version"""
 from bs4 import BeautifulSoup
 import re 
-import time 
 from utils.common_extractors import get_product_type, get_brand, get_capacity, get_inverter_type
 
 class SingerScraper:
-    def __init__(self, driver):
-        self.driver = driver
+    def __init__(self, page):
+        self.page = page
         self.retailer_name = "singersl"
 
 
@@ -156,7 +153,7 @@ class SingerScraper:
         warranty_info = []
         
         try:
-            page_source = self.driver.page_source
+            page_source = self.page.content()
             soup = BeautifulSoup(page_source, 'html.parser')
             
             # Strategy 1: Look for manufacturer warranty (in <p> tags)
@@ -249,7 +246,7 @@ class SingerScraper:
     
     def extract_prices(self, debug=False):
         """
-        Extract price information from Singer using Selenium
+        Extract price information from Singer using Playwright
         Returns a dictionary with price information
         """
         import re
@@ -266,75 +263,76 @@ class SingerScraper:
             
             # Strategy 1: Look for the main price container (h4 with both prices)
             try:
-                # Use contains for class because there might be leading/trailing spaces
-                h4_elem = self.driver.find_element(By.XPATH, "//h4[contains(@class, 'sing-pro-price')]")
-                text = h4_elem.text.strip()
+                h4_elem = self.page.locator("h4[class*='sing-pro-price']").first
                 
-                if debug:
-                    print(f"Found h4 with sing-pro-price: '{text}'")
-                
-                # The h4 contains both prices, extract all numbers
-                # Use findall to get ALL price patterns
-                price_matches = re.findall(r'Rs\.?\s*([0-9,]+)', text)
-                
-                if debug:
-                    print(f"Extracted price strings: {price_matches}")
-                
-                extracted_prices = []
-                for match in price_matches:
-                    # Remove commas and convert to float
-                    price_str = match.replace(',', '')
-                    try:
-                        price = float(price_str)
-                        extracted_prices.append(price)
-                    except ValueError:
-                        continue
-                
-                if debug:
-                    print(f"Converted to numbers: {extracted_prices}")
-                
-                # First price is selling price (the lower one usually)
-                if len(extracted_prices) >= 1:
-                    prices['selling_price'] = extracted_prices[0]
-                    if extracted_prices[0] not in prices['all_prices']:
-                        prices['all_prices'].append(extracted_prices[0])
+                if h4_elem.count() > 0:
+                    text = h4_elem.text_content().strip()
                     
-                # Second price (if exists) could be original price
-                if len(extracted_prices) >= 2:
-                    if extracted_prices[1] not in prices['all_prices']:
-                        prices['all_prices'].append(extracted_prices[1])
-                    # Don't set as original_price yet, wait for Strategy 2 confirmation
+                    if debug:
+                        print(f"Found h4 with sing-pro-price: '{text}'")
                     
-            except NoSuchElementException:
-                if debug:
-                    print("Could not find h4 with sing-pro-price")
+                    # The h4 contains both prices, extract all numbers
+                    price_matches = re.findall(r'Rs\.?\s*([0-9,]+)', text)
+                    
+                    if debug:
+                        print(f"Extracted price strings: {price_matches}")
+                    
+                    extracted_prices = []
+                    for match in price_matches:
+                        # Remove commas and convert to float
+                        price_str = match.replace(',', '')
+                        try:
+                            price = float(price_str)
+                            extracted_prices.append(price)
+                        except ValueError:
+                            continue
+                    
+                    if debug:
+                        print(f"Converted to numbers: {extracted_prices}")
+                    
+                    # First price is selling price (the lower one usually)
+                    if len(extracted_prices) >= 1:
+                        prices['selling_price'] = extracted_prices[0]
+                        if extracted_prices[0] not in prices['all_prices']:
+                            prices['all_prices'].append(extracted_prices[0])
+                        
+                    # Second price (if exists) could be original price
+                    if len(extracted_prices) >= 2:
+                        if extracted_prices[1] not in prices['all_prices']:
+                            prices['all_prices'].append(extracted_prices[1])
+                else:
+                    if debug:
+                        print("Could not find h4 with sing-pro-price")
+                        
             except Exception as e:
                 if debug:
                     print(f"Error in Strategy 1: {e}")
             
             # Strategy 2: Look for the strikethrough span (original price - this is definitive)
             try:
-                span_elem = self.driver.find_element(By.CSS_SELECTOR, 'span.text-decoration-line-through.text-muted')
-                text = span_elem.text.strip()
+                span_elem = self.page.locator('span.text-decoration-line-through.text-muted').first
                 
-                if debug:
-                    print(f"Found strikethrough span: '{text}'")
-                
-                # Extract price from strikethrough
-                price_match = re.search(r'Rs\.?\s*([0-9,]+)', text)
-                if price_match:
-                    price_str = price_match.group(1).replace(',', '')
-                    try:
-                        price = float(price_str)
-                        prices['original_price'] = price
-                        if price not in prices['all_prices']:
-                            prices['all_prices'].append(price)
-                    except ValueError:
-                        pass
+                if span_elem.count() > 0:
+                    text = span_elem.text_content().strip()
+                    
+                    if debug:
+                        print(f"Found strikethrough span: '{text}'")
+                    
+                    # Extract price from strikethrough
+                    price_match = re.search(r'Rs\.?\s*([0-9,]+)', text)
+                    if price_match:
+                        price_str = price_match.group(1).replace(',', '')
+                        try:
+                            price = float(price_str)
+                            prices['original_price'] = price
+                            if price not in prices['all_prices']:
+                                prices['all_prices'].append(price)
+                        except ValueError:
+                            pass
+                else:
+                    if debug:
+                        print("Could not find strikethrough span")
                         
-            except NoSuchElementException:
-                if debug:
-                    print("Could not find strikethrough span")
             except Exception as e:
                 if debug:
                     print(f"Error in Strategy 2: {e}")
@@ -360,7 +358,7 @@ class SingerScraper:
                 if debug:
                     print("\n=== Strategy 3: Parsing page source with BeautifulSoup ===")
                 
-                page_source = self.driver.page_source
+                page_source = self.page.content()
                 soup = BeautifulSoup(page_source, 'html.parser')
                 
                 # Look for h4 with sing-pro-price
@@ -412,7 +410,7 @@ class SingerScraper:
                     print("\n=== Strategy 4: Searching all page text ===")
                 
                 try:
-                    page_text = self.driver.find_element(By.TAG_NAME, 'body').text
+                    page_text = self.page.locator('body').text_content()
                     matches = re.finditer(r'Rs\.?\s*([0-9,]+)', page_text, re.IGNORECASE)
                     
                     for match in matches:
@@ -454,8 +452,8 @@ class SingerScraper:
             if debug:
                 print(f"\nScraping Singer: {url}")
             try:
-                self.driver.get(url)
-                time.sleep(3) # Let JS to execute
+                # Navigate with network idle wait - replaces time.sleep(3)
+                self.page.goto(url, wait_until='networkidle', timeout=30000)
             except Exception as e:
                 if debug:
                     print(f"Failed to load URL: {str(e)}")
@@ -487,28 +485,24 @@ class SingerScraper:
                 'inverter_type': '',
                 'price': [0.0, 0.0],
                 'warranty': [],
-                #'selling_price': 0.0,
-                #'market_price': 0.0,
                 'current_price': 0.0,
                 'original_price': 0.0,
                 'success': True
             }
 
-            # Extract tilte
+            # Extract title
             try:
                 title_selectors = [
-                    (By.CSS_SELECTOR, 'h5.single-page-product-title'),
-                    (By.CSS_SELECTOR, '.product-title'),
-                    (By.TAG_NAME, 'h1'),
+                    'h5.single-page-product-title',
+                    '.product-title',
+                    'h1',
                 ]
 
-                for by, selector in title_selectors:
-                    try:
-                        title_elem = self.driver.find_element(by, selector)
-                        product_data['title'] = title_elem.text.strip()
+                for selector in title_selectors:
+                    title_elem = self.page.locator(selector).first
+                    if title_elem.count() > 0:
+                        product_data['title'] = title_elem.text_content().strip()
                         break
-                    except NoSuchElementException:
-                        continue
                     
             except Exception as e:
                 if debug:
@@ -540,9 +534,8 @@ class SingerScraper:
 
             # Extract availability
             try:
-                page_source = self.driver.page_source
+                page_source = self.page.content()
                 soup = BeautifulSoup(page_source, 'html.parser')
-                #from utils.common_extractors import extract_availability
                 product_data['availability'] = self.extract_availability(soup)
             except Exception as e:
                 if debug:
@@ -554,13 +547,10 @@ class SingerScraper:
             # Format prices according to the structure
             if price_info['selling_price'] and price_info['original_price']:
                 product_data['price'] = [price_info['selling_price'], price_info['original_price']]
-                #product_data['selling_price'] = price_info['selling_price']
-                #product_data['market_price'] = price_info['original_price']
                 product_data['current_price'] = price_info['selling_price']
                 product_data['original_price'] = price_info['original_price']
             elif price_info['selling_price']:
                 product_data['price'] = [price_info['selling_price'], price_info['selling_price']]
-                #product_data['selling_price'] = price_info['selling_price']
                 product_data['current_price'] = price_info['selling_price']
                 product_data['original_price'] = price_info['selling_price']
 
@@ -580,8 +570,6 @@ class SingerScraper:
                 'inverter_type': '',
                 'price': [0.0, 0.0],
                 'warranty': [f"Error: {str(e)}"],
-                #'selling_price': 0.0,
-                #'market_price': 0.0,
                 'current_price': 0.0,
                 'original_price': 0.0,
                 'success': False,

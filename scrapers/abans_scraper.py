@@ -1,22 +1,18 @@
-"""Buyabans retailer scraper"""
+"""Buyabans retailer scraper - Playwright version"""
 import requests
 from bs4 import BeautifulSoup
 import pandas as pd
 import re
 from dotenv import load_dotenv
-from langchain_groq import ChatGroq
-from langchain_core.messages import AIMessage
+#from langchain_groq import ChatGroq
+#from langchain_core.messages import AIMessage
 import json
 import os
-import time 
-from selenium.common.exceptions import TimeoutException,NoSuchElementException
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
 from utils.common_extractors import get_product_type, get_brand, get_capacity, get_inverter_type
 
 class BuyabansScraper:
-    def __init__(self, driver):
-        self.driver = driver
+    def __init__(self, page):
+        self.page = page
         self.retailer_name = "buyabans"
 
 
@@ -140,7 +136,7 @@ class BuyabansScraper:
         warranty_info = []
         
         try:
-            page_source = self.driver.page_source
+            page_source = self.page.content()
             soup = BeautifulSoup(page_source, 'html.parser')
             
             # Find the product details tab/section
@@ -227,7 +223,7 @@ class BuyabansScraper:
 
     def extract_prices(self, debug=False):
         """
-        Extract price information from buyabans.com using Selenium
+        Extract price information from buyabans.com using Playwright
         Returns a dictionary with price information
         """
         prices = {
@@ -237,22 +233,19 @@ class BuyabansScraper:
         }
         
         try:
-            # Wait for price elements to load
-            wait = WebDriverWait(self.driver, 10)
-            
             # Strategy 1: Look for specific price elements
             price_selectors = [
-                (By.CSS_SELECTOR, 'span.selling-price-de'),
-                (By.CSS_SELECTOR, 'span.market-price-de'),
-                (By.CSS_SELECTOR, '.main-price span'),
-                (By.CSS_SELECTOR, '.main-price'),
+                'span.selling-price-de',
+                'span.market-price-de',
+                '.main-price span',
+                '.main-price',
             ]
             
-            for by, selector in price_selectors:
+            for selector in price_selectors:
                 try:
-                    elements = self.driver.find_elements(by, selector)
+                    elements = self.page.locator(selector).all()
                     for elem in elements:
-                        text = elem.text.strip()
+                        text = elem.text_content().strip()
                         if debug:
                             print(f"Found element with selector '{selector}': {text}")
                         
@@ -265,7 +258,9 @@ class BuyabansScraper:
                                 prices['selling_price'] = price
                             elif 'market-price-de' in selector:
                                 prices['market_price'] = price
-                except NoSuchElementException:
+                except Exception as e:
+                    if debug:
+                        print(f"Error with selector '{selector}': {e}")
                     continue
             
             # Strategy 2: Parse the entire page source with BeautifulSoup
@@ -273,7 +268,7 @@ class BuyabansScraper:
                 if debug:
                     print("\nStrategy 2: Parsing page source with BeautifulSoup")
                 
-                page_source = self.driver.page_source
+                page_source = self.page.content()
                 soup = BeautifulSoup(page_source, 'html.parser')
                 
                 # Look for selling and market price elements
@@ -300,7 +295,7 @@ class BuyabansScraper:
                 if debug:
                     print("\nStrategy 3: Searching all page text")
                 
-                page_text = self.driver.find_element(By.TAG_NAME, 'body').text
+                page_text = self.page.locator('body').text_content()
                 
                 # Find all price patterns
                 import re as regex
@@ -324,10 +319,26 @@ class BuyabansScraper:
         """Main scraping method for Buyabans"""
         try:
             if debug:
-                print(f"\nScraping Browns Deals: {url}")
+                print(f"\nScraping Buyabans: {url}")
             try:
-                self.driver.get(url)
-                time.sleep(3) # Let JS to execute
+                self.page.goto(url, timeout=60000)
+                
+                # Wait for initial load
+                self.page.wait_for_timeout(2000)
+                
+                # Scroll to trigger lazy loading
+                self.page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                self.page.wait_for_timeout(1000)
+                self.page.evaluate("window.scrollTo(0, 0)")
+                self.page.wait_for_timeout(1000)
+                
+                # Wait for critical elements to load
+                try:
+                    # Wait for either title or price to appear
+                    self.page.wait_for_selector('h1.product-title, .product-title, h1, .selling-price-de', timeout=10000)
+                except:
+                    # If specific selector fails, give more time
+                    self.page.wait_for_timeout(2000)
             except Exception as e:
                 if debug:
                     print(f"Failed to load URL: {str(e)}")
@@ -372,19 +383,20 @@ class BuyabansScraper:
             # Extract title
             try:
                 title_selectors = [
-                    (By.CSS_SELECTOR, 'h1.product-title'),
-                    (By.CSS_SELECTOR, '.product-title'),
-                    (By.TAG_NAME, 'h1'),
+                    'h1.product-title',
+                    '.product-title',
+                    'h1',
                 ]
                 
-                for by, selector in title_selectors:
+                for selector in title_selectors:
                     try:
-                        title_elem = self.driver.find_element(by, selector)
-                        product_data['title'] = title_elem.text.strip()
-                        if debug:
-                            print(f"Found title: {product_data['title']}")
-                        break
-                    except NoSuchElementException:
+                        title_elem = self.page.locator(selector).first
+                        if title_elem.count() > 0:
+                            product_data['title'] = title_elem.text_content().strip()
+                            if debug:
+                                print(f"Found title: {product_data['title']}")
+                            break
+                    except:
                         continue
             except Exception as e:
                 if debug:
@@ -416,14 +428,14 @@ class BuyabansScraper:
             
             # Extract availability (use your existing function with page source)
             try:
-                page_source = self.driver.page_source
+                page_source = self.page.content()
                 soup = BeautifulSoup(page_source, 'html.parser')
                 # Assuming you have this function
                 availability = self.extract_availabilty(soup)
                 product_data['availability'] = availability
                 
                 # Quick availability check
-                body_text = self.driver.find_element(By.TAG_NAME, 'body').text.lower()
+                body_text = self.page.locator('body').text_content().lower()
                 if 'in stock' in body_text:
                     product_data['availability'] = 'in stock'
                 elif 'out of stock' in body_text:
@@ -445,13 +457,6 @@ class BuyabansScraper:
                 product_data['selling_price'] = price_info['selling_price']
             if price_info['market_price']:
                 product_data['market_price'] = price_info['market_price']
-            
-            # Add categorized prices
-            #if len(price_info['all_prices']) > 1:
-            #    product_data['current_price'] = min(price_info['all_prices'])
-            #    product_data['original_price'] = max(price_info['all_prices'])
-            #elif len(price_info['all_prices']) == 1:
-            #    product_data['current_price'] = price_info['all_prices'][0]
             
             return product_data
             

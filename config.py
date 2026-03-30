@@ -34,5 +34,5 @@ class Config:
     SELENIUM_TIMEOUT = 10
 
     # LLM settings
-    LLM_MODEL = "llama-3.3-70b-versatile" #deepseek-r1-distill-llama-70b
+    LLM_MODEL = "llama-3.3-70b-versatile"
     USE_LLM_EXTRACTION = True
